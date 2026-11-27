@@ -10,6 +10,7 @@ namespace Novus.Runtime.VM.EE;
 /// <summary>
 /// Substructure of <see cref="EEClass"/>
 /// </summary>
+[Obsolete]
 [NativeStructure]
 [StructLayout(LayoutKind.Sequential)]
 public struct ArrayClass

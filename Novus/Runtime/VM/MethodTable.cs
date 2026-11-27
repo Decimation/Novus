@@ -68,7 +68,7 @@ public unsafe struct MethodTable
 	}
 
 	/// <summary>
-	///     Describes what the union at offset of <see cref="Union1" />
+	///     Describes what the union at offset of <see cref="m_union1" />
 	///     contains.
 	/// </summary>
 	internal LowBits LowBits
@@ -76,7 +76,7 @@ public unsafe struct MethodTable
 		get
 		{
 
-			long l = Union1;
+			long l = m_union1;
 			return (LowBits) (l & UNION_MASK);
 
 		}
@@ -87,7 +87,7 @@ public unsafe struct MethodTable
 		get
 		{
 			fixed (MethodTable* p = &this) {
-				var addr    = Union1;
+				var addr    = m_union1;
 				var lowBits = union_getLowBits(addr);
 
 				if (lowBits == LowBits.EEClass) {
@@ -95,7 +95,7 @@ public unsafe struct MethodTable
 				}
 				else {
 					var canon = union_getPointer(addr);
-					return ((Pointer<MethodTable>) canon).Reference.Union1;
+					return ((Pointer<MethodTable>) canon).Reference.m_union1;
 				}
 			}
 		}
@@ -118,7 +118,7 @@ public unsafe struct MethodTable
 	///     <para><see cref="EEClass" /></para>
 	///     <para>Canonical <see cref="MethodTable"/></para>
 	/// </summary>
-	private nint Union1 { get; set; }
+	private nint m_union1;
 
 	internal Pointer<EEClassNativeLayoutInfo> NativeLayoutInfo
 	{
@@ -135,18 +135,37 @@ public unsafe struct MethodTable
 	///     <para>PerInstInfo</para>
 	///     <para><see cref="ElementTypeHandle" /></para>
 	/// </summary>
-	private nint Union2 { get; set; }
+	private nint m_union2;
 
-	internal Pointer<MethodTable> ElementTypeHandle => Union2;
+	internal TypeHandle ElementTypeHandle
+	{
+		get
+		{
+			fixed (MethodTable* pThis = &this) {
+				return *(TypeHandle*) &pThis->m_union2;
+			}
+
+		}
+	}
 
 	/// <summary>
 	///     <para>Union 3</para>
 	///     <para><see cref="InterfaceMap" /></para>
 	///     <para>MultipurposeSlot2</para>
 	/// </summary>
-	private nint Union3 { get; set; }
+	private nint m_union3;
 
-	internal Pointer<Pointer<byte>> InterfaceMap => (void**) Union3;
+	internal Pointer<Pointer<byte>> InterfaceMap => (void**) m_union3;
+
+	internal uint Rank
+	{
+		get
+		{
+			fixed (MethodTable* pThis = &this) {
+				return Func_GetRank(pThis);
+			}
+		}
+	}
 
 	/// <summary>
 	/// <see cref="NativeLayoutInfo"/>
@@ -154,14 +173,20 @@ public unsafe struct MethodTable
 	[field: ImportClr("Sig_GetNativeLayoutInfo")]
 	private static delegate* unmanaged[Thiscall]<MethodTable*, EEClassNativeLayoutInfo*> Func_GetNativeLayoutInfo { get; }
 
-	//
+	/// <summary>
+	/// <see cref="Rank"/>
+	/// </summary>
+	[field: ImportClr("Sym_GetRank", ImportType.Symbol)]
+	private static delegate* unmanaged[Thiscall]<MethodTable*, uint> Func_GetRank { get; }
 
 }
 
 #region Enums
+
 // This should match the TypeFlags enum in the managed type system.
 public enum EETypeElementType : byte
 {
+
 	// Primitive
 	ElementType_Unknown = 0x00,
 	ElementType_Void    = 0x01,
@@ -181,8 +206,10 @@ public enum EETypeElementType : byte
 	ElementType_Double  = 0x0F,
 
 	ElementType_ValueType = 0x10,
+
 	// Enum = 0x11, // EETypes store enums as their underlying type
 	ElementType_Nullable = 0x12,
+
 	// Unused 0x13,
 
 	ElementType_Class     = 0x14,
@@ -195,10 +222,12 @@ public enum EETypeElementType : byte
 	ElementType_ByRef           = 0x19,
 	ElementType_Pointer         = 0x1A,
 	ElementType_FunctionPointer = 0x1B,
+
 }
 
 public enum EETypeField
 {
+
 	ETF_TypeManagerIndirection,
 	ETF_WritableData,
 	ETF_DispatchMap,
@@ -212,6 +241,7 @@ public enum EETypeField
 	ETF_DynamicGcStatics,
 	ETF_DynamicNonGcStatics,
 	ETF_DynamicThreadStaticOffset,
+
 };
 
 /// <summary>

@@ -97,7 +97,7 @@ public unsafe struct EEClass
 	// 	}
 	// }
 
-	internal Pointer<ArrayClass> AsArrayClass
+	/*internal Pointer<ArrayClass> AsArrayClass
 	{
 		get
 		{
@@ -112,7 +112,7 @@ public unsafe struct EEClass
 
 	internal CorElementType ArrayElementType => AsArrayClass.Reference.ElementType;
 
-	internal byte ArrayRank => AsArrayClass.Reference.Rank;
+	internal byte ArrayRank => AsArrayClass.Reference.Rank;*/
 
 	internal Pointer<EEClassLayoutInfo> LayoutInfo
 	{

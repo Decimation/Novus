@@ -198,7 +198,7 @@ public unsafe class MetaType : MetaClrStructure<MethodTable>
 	/// <summary>
 	///     Equals <see cref="Array.Rank" />
 	/// </summary>
-	public int ArrayRank => EEClass.Reference.ArrayRank;
+	public int ArrayRank => (int) Value.Reference.Rank;
 
 	public int BaseSize => Value.Reference.BaseSize;
 
@@ -209,7 +209,7 @@ public unsafe class MetaType : MetaClrStructure<MethodTable>
 
 	private Pointer<EEClass> EEClass => Value.Reference.EEClass;
 
-	public MetaType ElementTypeHandle => Value.Reference.ElementTypeHandle;
+	public MetaType ElementTypeHandle => (Pointer<MethodTable>) Value.Reference.ElementTypeHandle.AsMethodTable();
 
 	public GenericsFlags GenericFlags => Value.Reference.GenericsFlags;
 
@@ -219,7 +219,7 @@ public unsafe class MetaType : MetaClrStructure<MethodTable>
 
 	public MetaType ParentType => (Pointer<MethodTable>) Value.Reference.Parent;
 
-	public CorElementType ArrayElementType => EEClass.Reference.ArrayElementType;
+	public CorElementType ArrayElementType => Value.Reference.ElementTypeHandle.CorElementType;
 
 	public Type RuntimeType => ObjectUtility.GetType(Value.Cast<MethodTable>());
 

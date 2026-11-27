@@ -179,7 +179,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 10.0.14.
+        ///   Looks up a localized string similar to 11.0.0.
         /// </summary>
         internal static string RequiredVersion {
             get {
@@ -188,7 +188,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 89 5C 24 ? 55 56 57 41 54 41 55 41 56 41 57 48 83 EC ? 48 8B F1.
+        ///   Looks up a localized string similar to 48 89 5C 24 ? 55 56 57 41 54 41 55 41 56 41 57 48 83 EC ? 4C 8B F1 8B 0D.
         /// </summary>
         internal static string Sig_AllocObject {
             get {
@@ -197,7 +197,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 83 EC ? 0F B7 41 ? 4C 8B C1 83 E0 ? 83 F8 ? 0F 84 ? ? ? ? 83 F8 ? 74.
+        ///   Looks up a localized string similar to 40 53 48 83 EC ? 48 8B 05 ? ? ? ? 48 33 C4 48 89 44 24 ? 0F B7 41 ? 48 8B D9 83 E0 ? 83 F8 ? 75 ? 0F B6 41 ? 0F B7 53.
         /// </summary>
         internal static string Sig_GetAttrs {
             get {
@@ -215,7 +215,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 89 5C 24 ? 48 89 6C 24 ? 56 57 41 56 48 83 EC ? 48 8B D9 44 0F B6 41.
+        ///   Looks up a localized string similar to 48 89 5C 24 ? 56 48 83 EC ? 0F B6 51.
         /// </summary>
         internal static string Sig_GetIL {
             get {
@@ -233,7 +233,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to ? ? ? A8 ? 75 ? C3 48 8D 48.
+        ///   Looks up a localized string similar to 48 83 EC ? ? ? ? A8 ? 0F 85 ? ? ? ? 48 83 C4.
         /// </summary>
         internal static string Sig_GetMethodTable {
             get {
@@ -242,7 +242,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0F B7 41 ? A8 ? 74 ? 83 E0 ? 48 8D 15 ? ? ? ? ? ? ? ? ? ? ? ? C3.
+        ///   Looks up a localized string similar to 0F B7 41 ? A8 ? 74 ? 83 E0 ? 48 8D 15 ? ? ? ? ? ? ? ? ? ? ? ? C3 ? ? ? 66 0F BA E0.
         /// </summary>
         internal static string Sig_GetNativeCode {
             get {
@@ -251,7 +251,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 40 53 48 83 EC ? 48 8B 41 ? 48 8B D9 A8 ? 74 ? 48 83 E0 ? 48 8B 40 ? 48 8B 40.
+        ///   Looks up a localized string similar to 40 53 48 83 EC ? 48 8B 41 ? 48 8B D9 A8.
         /// </summary>
         internal static string Sig_GetNativeLayoutInfo {
             get {
@@ -260,7 +260,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 83 EC ? 44 0F B6 49 ? 48 8B D1.
+        ///   Looks up a localized string similar to 48 83 EC ? 48 8B 05 ? ? ? ? 48 33 C4 48 89 44 24 ? 44 0F B6 49 ? 48 8B D1.
         /// </summary>
         internal static string Sig_GetRVA {
             get {
@@ -269,7 +269,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 40 53 48 83 EC ? 8B 41 ? 48 8D 1D.
+        ///   Looks up a localized string similar to 40 53 48 83 EC ? 48 8B 05 ? ? ? ? 48 33 C4 48 89 44 24 ? 8B 41.
         /// </summary>
         internal static string Sig_GetSize {
             get {
@@ -278,7 +278,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 40 53 48 83 EC ? F7 41 ? ? ? ? ? 48 8B D9.
+        ///   Looks up a localized string similar to 40 53 48 83 EC ? F7 41.
         /// </summary>
         internal static string Sig_GetStaticAddr {
             get {
@@ -287,7 +287,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 83 EC ? 48 8B CA 41 0F B6 D0 E8 ? ? ? ? 48 85 C0 0F 95 C0 48 83 C4 ? C3 ? ? ? ? ? ? ? ? 33 C9 49 83 E0 ? ? ? ? 7D ? 8B 4A ? ? ? ? ? 48 0F AF C8 41 8B 40 ? 48 03 C1 48 3B 05 ? ? ? ? 0F 93 C0 C3 ? ? ? ? ? 40 53.
+        ///   Looks up a localized string similar to 48 83 EC ? 48 8B CA 41 0F B6 D0 E8 ? ? ? ? 48 85 C0 0F 95 C0 48 83 C4 ? C3 ? ? ? ? ? ? ? ? 33 C9 49 83 E0 ? ? ? ? 7D ? 8B 4A ? ? ? ? ? 48 0F AF C8 41 8B 40 ? 48 03 C1 48 3B 05 ? ? ? ? 0F 93 C0 C3 ? ? ? ? ? 40 53 48 83 EC ? 48 8B DA 33 D2 48 8B CB E8 ? ? ? ? 33 D2 4C 8B C0 48 85 C0 74 ? 8B 48 ? 48 F7 C1 ? ? ? ? 75 ? ? ? ? 48 83 E1 ? ? ? 7D ? 8B 53 ? ? ? ? 48 0F AF D0 8B 41 ? 48 83 C0 ? 48 03 D0 48 83 E2 ? 48 03 D3 48 3B D3 76 ? 49 3B 50 ? 72 ? ? ? ? 72 ? 48 8B 05.
         /// </summary>
         internal static string Sig_IsHeapPointer {
             get {
@@ -296,7 +296,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 40 53 48 83 EC ? B8 ? ? ? ? 4C 8B D1.
+        ///   Looks up a localized string similar to 48 83 EC ? ? ? ? 4C 8B C9 66 0F BA E0.
         /// </summary>
         internal static string Sig_IsPointingToNativeCode {
             get {
@@ -305,7 +305,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to ? ? ? 49 83 E0 ? ? ? ? 00 41 8B 40.
+        ///   Looks up a localized string similar to ? ? ? 48 83 E2 ? 44 8B 42.
         /// </summary>
         internal static string Sig_ObjGetSize {
             get {
@@ -314,7 +314,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 40 53 48 83 EC ? 48 8B D9 E8 ? ? ? ? 84 C0 74 ? 48 8B CB 48 83 C4.
+        ///   Looks up a localized string similar to 40 53 48 83 EC ? 48 8B D9 E8 ? ? ? ? 84 C0 74 ? 48 8B CB E8 ? ? ? ? EB.
         /// </summary>
         internal static string Sig_Reset {
             get {
@@ -323,7 +323,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 89 5C 24 ? 55 56 57 41 56 41 57 48 83 EC ? 48 8B F2.
+        ///   Looks up a localized string similar to 48 89 5C 24 ? 48 89 6C 24 ? 56 57 41 56 48 83 EC ? 48 8B 05 ? ? ? ? 48 33 C4 48 89 44 24 ? 48 8B FA 48 8B D9.
         /// </summary>
         internal static string Sig_SetCodeEntryPoint {
             get {
@@ -332,7 +332,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 89 5C 24 ? 57 48 83 EC ? 48 8B DA 48 8B F9 E8 ? ? ? ? 48 8B CF 4C 8B D0.
+        ///   Looks up a localized string similar to 48 89 5C 24 ? 57 48 83 EC ? 48 8B FA 48 8B D9 E8 ? ? ? ? 48 8B CB 4C 8B D0.
         /// </summary>
         internal static string Sig_SetEntryPoint {
             get {
@@ -341,7 +341,7 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 48 89 5C 24 ? 48 89 74 24 ? 57 48 83 EC ? 49 8B F8 48 8B F1 E8.
+        ///   Looks up a localized string similar to 48 89 5C 24 ? 48 89 74 24 ? 57 48 83 EC ? 49 8B F8 48 8B F1.
         /// </summary>
         internal static string Sig_SetInstanceField {
             get {
@@ -373,6 +373,15 @@ namespace Novus.Properties {
         internal static string Sym_GetMethodTable {
             get {
                 return ResourceManager.GetString("Sym_GetMethodTable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MethodTable::GetRank.
+        /// </summary>
+        internal static string Sym_GetRank {
+            get {
+                return ResourceManager.GetString("Sym_GetRank", resourceCulture);
             }
         }
         

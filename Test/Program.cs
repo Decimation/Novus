@@ -162,7 +162,7 @@ public static partial class Program
 		obj1.s = "bar";
 		Console.WriteLine(obj1);*/
 
-		ref var obj = ref ObjectUtility.New<MyClass>(ctorArgs: ["foo", 321]);
+		/*ref var obj = ref ObjectUtility.New<MyClass>(ctorArgs: ["foo", 321]);
 		Console.WriteLine(obj);
 		Console.WriteLine(GCHeap.GlobalHeap);
 
@@ -172,7 +172,12 @@ public static partial class Program
 
 		var     allocator = new UnmanagedAllocator();
 		ref var obj2      = ref ObjectUtility.New<MyClass>(allocator, ["baz", 0xDEAD]);
-		Console.WriteLine(obj2);
+		Console.WriteLine(obj2);*/
+
+		var rg = new int[10];
+		var mt = rg.GetMetaType();
+		Console.WriteLine(mt.ArrayElementType);
+		Console.WriteLine(mt.ArrayRank);
 	}
 
 }

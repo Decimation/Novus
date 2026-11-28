@@ -197,6 +197,15 @@ public sealed class RuntimeResource : IDisposable
 
 		s_logger.LogDebug("Loading type {Name}", t.Name);
 
+		LoadImportInitializer(t);
+
+		var annotatedTuples = t.GetAnnotated<ImportAttribute>();
+		s_logger.LogInformation("Found {Len} annotated", annotatedTuples.Length);
+		LoadType(t, annotatedTuples);
+	}
+
+	private void LoadImportInitializer(Type t)
+	{
 		var iiaTuple = t.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
 		                .Where(static mi => Attribute.IsDefined(mi, typeof(ImportInitializerAttribute)))
 		                .Select(static mi => (mi.GetCustomAttribute<ImportInitializerAttribute>(), mi));
@@ -205,10 +214,6 @@ public sealed class RuntimeResource : IDisposable
 			var res = mi.Invoke(null, null);
 			s_logger.LogTrace("Invoking {Iia} -> {Res}", iia, res);
 		}
-
-		var annotatedTuples = t.GetAnnotated<ImportAttribute>();
-		s_logger.LogInformation("Found {Len} annotated", annotatedTuples.Length);
-		LoadType(t, annotatedTuples);
 	}
 
 	private void LoadType(Type t, IEnumerable<(ImportAttribute Attribute, MMI Member)> annotatedTuples)

@@ -145,7 +145,7 @@ namespace Test;
  * https://github.com/dotnet/runtime/blob/master/src/coreclr/gc/gcinterface.h
  */
 
-public static partial class Program
+public static unsafe partial class Program
 {
 
 	static Program()
@@ -174,10 +174,17 @@ public static partial class Program
 		ref var obj2      = ref ObjectUtility.New<MyClass>(allocator, ["baz", 0xDEAD]);
 		Console.WriteLine(obj2);*/
 
+		Console.WriteLine(ObjectUtility.EEClassSize);
+		Console.WriteLine(sizeof(EEClassLayoutInfo));
+
 		var rg = new int[10];
 		var mt = rg.GetMetaType();
 		Console.WriteLine(mt.ArrayElementType);
 		Console.WriteLine(mt.ArrayRank);
+
+		mt  = typeof(string).GetMetaType();
+		Console.WriteLine(mt.HasLayout);
+		Console.WriteLine(mt.LayoutFlags);
 	}
 
 }

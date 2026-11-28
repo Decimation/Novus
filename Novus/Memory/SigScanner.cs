@@ -1,19 +1,11 @@
-﻿using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Diagnostics.Contracts;
-using System.Globalization;
-using System.Linq;
-using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
-using Microsoft;
-using Novus.OS;
-using Novus.Utilities;
-using Novus.Memory;
-using Novus.Runtime;
+﻿// Author: Deci | Project: Novus | Name: SigScanner.cs
+// Date: 2026/11/27 @ 23:11:33
 
-// ReSharper disable UnusedMember.Global
+using Novus.Runtime;
+using Novus.Utilities;
+using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.Versioning;
 
 namespace Novus.Memory;
 
@@ -24,8 +16,9 @@ namespace Novus.Memory;
 /// <a href="https://wiki.alliedmods.net/Signature_scanning">Signature scanning</a>
 /// <p/>
 /// Uses IDA signature format
+/// In-process
 /// </remarks>
-public sealed class SigScanner
+public class SigScanner
 {
 
 	/*
@@ -44,10 +37,9 @@ public sealed class SigScanner
 	 * https://github.com/Zer0Mem0ry/SignatureScanner
 	 */
 
-	/// <summary>
-	/// Memory of the module
-	/// </summary>
-	public byte[] Buffer { get; }
+
+	protected const string UNKNOWN_STR  = "?";
+	protected const byte   UNKNOWN_BYTE = 0x0;
 
 	/// <summary>
 	/// Module pointer
@@ -57,75 +49,74 @@ public sealed class SigScanner
 	/// <summary>
 	/// Module size
 	/// </summary>
-	public ulong Size { get; }
+	public nint Size { get; }
 
-#region Constructors
-	
-	// TODO: don't copy into buffer; memory is already in address space!
-
-	public SigScanner(ProcessModule module)
-		: this(module.BaseAddress, (ulong) module.ModuleMemorySize) { }
-
-	public SigScanner(Pointer<byte> p, ulong c)
-		: this(p, c, p.ToArray((int) c)) { }
-
-	public SigScanner(Pointer<byte> ptr, ulong size, byte[] buffer)
+	protected virtual byte this[nint i]
 	{
-		Buffer  = buffer;
-		Size    = size;
-		Address = ptr;
+		get => Address[i];
+		set => Address[i] = value;
 	}
 
-	[SupportedOSPlatform(RuntimeInformationExtensions.OS_WIN)]
-	public static SigScanner FromProcessModule(Process proc, ProcessModule module)
-	{
-		var ptr    = module.BaseAddress;
-		var size   = (ulong) module.ModuleMemorySize;
-		var buffer = Mem.ReadProcessMemory(proc, ptr, (nint) size);
+	public SigScanner(ProcessModule module)
+		: this(module.BaseAddress, module.ModuleMemorySize) { }
 
-		return new SigScanner(ptr, size, buffer.ToArray());
+	/*public SigScanner(Pointer<byte> p, ulong c)
+		: this(p, c, p.ToArray((int) c)) { }*/
+
+	public SigScanner(Pointer<byte> ptr, nint size)
+	{
+		Size    = size;
+		Address = ptr;
 	}
 
 	public static Pointer<byte>[] ScanProcess(Process p, string sig) => ScanProcess(p, ParseSignature(sig));
 
 	public static Pointer<byte>[] ScanProcess(Process p, byte[] s)
 	{
-		var pointers = p.GetModules().SelectMany(x =>
+		var pointers = p.GetModules().SelectMany(procMod =>
 		{
-			var ss = FromProcessModule(p, x);
+			var ss = new SigScanner(procMod);
 
 			var px = ss.FindSignatures(s);
 
 			return px;
 
 		}).ToArray();
-		
+
 		return pointers;
 	}
 
-#endregion
-
-	private bool PatternCheck(int nOffset, byte[] arrPattern)
+	public static SigScanner FromProcessModule(Process proc, ProcessModule module)
 	{
-		// ReSharper disable once LoopCanBeConvertedToQuery
-		var span = Buffer;
+		if (proc == Process.GetCurrentProcess()) {
+			return new SigScanner(module);
+		}
 
+		if (!OperatingSystem.IsWindows()) {
+			throw new PlatformNotSupportedException();
+		}
+
+		var ptr    = module.BaseAddress;
+		var size   = module.ModuleMemorySize;
+		var buffer = Mem.ReadProcessMemory(proc, ptr, (nint) size);
+
+		return new SigScannerBuffer(ptr, size, buffer.ToArray());
+	}
+
+	protected bool PatternCheck(nint nOffset, byte[] arrPattern)
+	{
 		int l = arrPattern.Length;
 
 		for (int i = 0; i < l; i++) {
 			if (arrPattern[i] == UNKNOWN_BYTE)
 				continue;
 
-			if (arrPattern[i] != span[nOffset + i])
+			if (arrPattern[i] != this[(int) (nOffset + i)])
 				return false;
 		}
 
 		return true;
 	}
-
-	private const string UNKNOWN_STR = "?";
-
-	private const byte UNKNOWN_BYTE = 0x0;
 
 	/// <summary>
 	/// Parses a <see cref="byte"/> array signature in the following format:<para />
@@ -152,26 +143,6 @@ public sealed class SigScanner
 	public Pointer<byte> FindSignature(string pattern)
 		=> FindSignature(ParseSignature(pattern));
 
-	/*public Pointer<byte> FindSignature(byte[] pattern)
-	{
-		var span = Buffer.Span;
-		int l    = Buffer.Length;
-		var b    = pattern[0];
-
-		for (int i = 0; i < l; i++) {
-			if (span[i] != b)
-				continue;
-
-			if (PatternCheck(i, pattern)) {
-				Pointer<byte> p = Address + i;
-
-				return p;
-			}
-		}
-
-		return Mem.Nullptr;
-	}*/
-
 	/// <summary>
 	/// Searches for the location of a signature within the module
 	/// </summary>
@@ -182,12 +153,12 @@ public sealed class SigScanner
 
 	public IEnumerable<Pointer<byte>> FindSignatures(byte[] pattern)
 	{
-		var b    = pattern[0];
+		var b = pattern[0];
 
 		// Requires.Range(ofs < l, nameof(ofs));
 
-		for (int i = 0; i < Buffer.Length; i++) {
-			if (Buffer[i] != b)
+		for (int i = 0; i < Size; i++) {
+			if (this[i] != b)
 				continue;
 
 			if (PatternCheck(i, pattern)) {

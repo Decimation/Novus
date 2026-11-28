@@ -9,6 +9,7 @@ using Novus.Memory;
 using Novus.Runtime.Meta.Base;
 using Novus.Runtime.VM;
 using Novus.Runtime.VM.EE;
+using Novus.Runtime.VM.EE.Enums;
 using Novus.Runtime.VM.Tokens;
 using Novus.Utilities;
 
@@ -117,7 +118,7 @@ public unsafe class MetaType : MetaClrStructure<MethodTable>
 	{
 		get
 		{
-			Require.Assert(HasLayout);
+			// Require.Assert(HasLayout);
 
 			return EEClass.Reference.LayoutInfo;
 		}

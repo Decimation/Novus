@@ -10,7 +10,7 @@ namespace Novus.Runtime.VM.EE;
 #pragma warning disable CA1069
 
 [NativeStructure]
-[StructLayout(LayoutKind.Sequential)]
+[StructLayout(LayoutKind.Sequential, Pack = 8)]
 public unsafe struct EEClassOptionalFields
 {
 
@@ -38,4 +38,5 @@ public unsafe struct EEClassOptionalFields
 	internal void* ClassFactory { get; set; }
 
 	internal byte RequiredFieldAlignment { get; set; }
+
 }

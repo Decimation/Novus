@@ -101,7 +101,7 @@ public static class ReflectionHelper
 
 		public IEnumerable<MMI> GetAllMembers() => type.GetMembers(ALL_FLAGS);
 
-		public IEnumerable<MMI> GetAnyMember(string name) => type.GetMember(name, ALL_FLAGS);
+		public IEnumerable<MMI> GetAnyMembers(string name) => type.GetMember(name, ALL_FLAGS);
 
 		public FI GetAnyField(string name) => type.GetField(name, ALL_FLAGS);
 
@@ -117,7 +117,7 @@ public static class ReflectionHelper
 		/// <remarks>Returns the backing field if <paramref name="fname"/> is a property; otherwise returns the normal field</remarks>
 		public FI GetAnyResolvedField(string fname)
 		{
-			var infos  = type.GetAnyMember(fname);
+			var infos  = type.GetAnyMembers(fname);
 			var member = infos.FirstOrDefault();
 
 			switch (member) {

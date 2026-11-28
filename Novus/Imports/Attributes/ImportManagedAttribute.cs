@@ -16,7 +16,7 @@ public class ImportManagedAttribute : ImportAttribute
 
 	public ImportManagedAttribute(string sourceTypeName, string name) : this(Type.GetType(sourceTypeName), name) { }
 
-	public ImportManagedAttribute(Type source, string name = null) : base(name, ImportManageType.Managed)
+	public ImportManagedAttribute(Type source, string name) : base(name)
 	{
 		Source = source;
 	}

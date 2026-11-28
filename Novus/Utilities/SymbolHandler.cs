@@ -243,7 +243,7 @@ public sealed class SymbolHandler : IDisposable
 
 
 	[ICBN]
-	public static async Task<string> DownloadSymbolFileAsync(string fname, [CanBeNull] string o = null)
+	public static async Task<string> DownloadSymbolFileAsync(string fname, [CBN] string o = null)
 	{
 		// fname=FileSystem.SearchInEnvironmentPath(fname);
 

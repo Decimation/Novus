@@ -386,6 +386,15 @@ namespace Novus.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to MethodTable::HasLayout.
+        /// </summary>
+        internal static string Sym_HasLayout {
+            get {
+                return ResourceManager.GetString("Sym_HasLayout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to WKS::GCHeap::IsHeapPointer.
         /// </summary>
         internal static string Sym_IsHeapPointer {

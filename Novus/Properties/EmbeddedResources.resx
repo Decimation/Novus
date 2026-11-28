@@ -251,6 +251,10 @@
     <value>WKS::GCHeap::IsLargeObject</value>
     <comment>WKS::GCHeap::IsLargeObject</comment>
   </data>
+  <data name="Sym_HasLayout" xml:space="preserve">
+    <value>MethodTable::HasLayout</value>
+    <comment>MethodTable::HasLayout</comment>
+  </data>
   <data name="Sym_Alloc" xml:space="preserve">
     <value>Alloc</value>
     <comment>Alloc</comment>

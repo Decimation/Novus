@@ -156,35 +156,10 @@ public static unsafe partial class Program
 
 	private static async Task Main(string[] args)
 	{
-		/*var obj1 = RuntimeHelpers.GetUninitializedObject(typeof(MyClass)) as MyClass;
-		Console.WriteLine(obj1);
-		obj1.a = 321;
-		obj1.s = "bar";
-		Console.WriteLine(obj1);*/
+		var mc2 = new MyClass2();
 
-		/*ref var obj = ref ObjectUtility.New<MyClass>(ctorArgs: ["foo", 321]);
-		Console.WriteLine(obj);
-		Console.WriteLine(GCHeap.GlobalHeap);
-
-		var gcPtr = GCHeap.Alloc(256, GCAllocFlags.GC_ALLOC_NO_FLAGS);
-		Console.WriteLine(gcPtr);
-		Console.WriteLine(GCHeap.IsHeapPointer(gcPtr));
-
-		var     allocator = new UnmanagedAllocator();
-		ref var obj2      = ref ObjectUtility.New<MyClass>(allocator, ["baz", 0xDEAD]);
-		Console.WriteLine(obj2);*/
-
-		Console.WriteLine(ObjectUtility.EEClassSize);
-		Console.WriteLine(sizeof(EEClassLayoutInfo));
-
-		var rg = new int[10];
-		var mt = rg.GetMetaType();
-		Console.WriteLine(mt.ArrayElementType);
-		Console.WriteLine(mt.ArrayRank);
-
-		mt  = typeof(string).GetMetaType();
-		Console.WriteLine(mt.HasLayout);
-		Console.WriteLine(mt.LayoutFlags);
+		Console.WriteLine(mc2);
+		mc2.doSomething(0xDEAD);
 	}
 
 }

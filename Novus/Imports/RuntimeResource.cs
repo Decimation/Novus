@@ -60,7 +60,7 @@ public sealed class RuntimeResource : IDisposable
 
 	public bool LoadedModule { get; private init; }
 
-	public ResourceImportLoadOptions Options { get; } = ResourceImportLoadOptions.UnloadAllOnDispose | ResourceImportLoadOptions.NullOnImportError;
+	public ResourceImportLoadOptions Options { get; } = ResourceImportLoadOptions.UnloadAllOnDispose | ResourceImportLoadOptions.UseNullOnError;
 
 	private readonly List<Type> m_loadedTypes = [];
 
@@ -240,10 +240,10 @@ public sealed class RuntimeResource : IDisposable
 	}
 
 	[CBN]
-	private object GetObject(ImportAttribute attr)
+	private object GetObjectValue(ImportAttribute attr)
 	{
-		if (attr is ImportUnmanagedAttribute { Value: not null } unmanaged) {
-			return unmanaged.Value;
+		if (attr is { Value: not null } attrVal) {
+			return attrVal.Value;
 		}
 
 		foreach (var (asm, manager) in m_managers) {
@@ -261,88 +261,52 @@ public sealed class RuntimeResource : IDisposable
 		s_logger.LogTrace("Getting import value for {Fld} | {Attr}", field.Name, attribute);
 		object fieldValue = null;
 
+		/*
+		 * Name is the name of the resource file key
+		 */
+
 		string name = attribute.Name ?? field.Name;
 
-		switch (attribute) {
-			case ImportUnmanagedAttribute unmanagedAttr:
-			{
-				/*
-				 * Name is the name of the resource file key
-				 */
+		/*
+		 * Get value
+		 * If value is specified, use it; otherwise, look in resources
+		 */
 
-				Require.Assert(unmanagedAttr.ManageType == ImportManageType.Unmanaged);
+		var resValue = (string) GetObjectValue(attribute);
 
-				/*
-				 * Get value
-				 *
-				 * If value is specified, use it; otherwise, look in resources
-				 */
+		resValue ??= name;
 
-				var resValue = (string) GetObject(attribute);
+		/*
+		 * Get resource
+		 */
 
-				Require.NotNull(resValue);
+		var importVal = FindImport(attribute, resValue);
 
-				/*
-				 * Get resource
-				 */
+		if (importVal is Pointer<byte> ptr) {
+			fieldValue  = (nint) ptr;
+		}
+		else {
+			fieldValue = importVal;
+		}
 
-				//string mod           = unmanagedAttr.ModuleName;
-				var unmanagedType = unmanagedAttr.ImportType;
+		/*if (field.FieldType == typeof(Pointer<byte>)) {
+			fieldValue = addr;
+		}
+		else {
+			fieldValue = (nint) addr;
+		}*/
 
-				// Find address
 
-				var addr = FindImport(attribute, resValue);
+		if (fieldValue == null) {
 
+			s_logger.LogError("Could not find import value for {Name}", attribute.Name);
 
-				if (addr.IsNull) {
-
-					s_logger.LogError("Could not find import value for {Name}", unmanagedAttr.Name);
-
-					if (Options.HasFlag(ResourceImportLoadOptions.ThrowOnImportError)) {
-						throw new InvalidOperationException($"Could not find import value for {unmanagedAttr.Name}!");
-					}
-
-					if (Options.HasFlag(ResourceImportLoadOptions.NullOnImportError)) {
-						/*var dyn   = new DynamicMethod("Err", typeof(void), Type.EmptyTypes);
-						var fnPtr = dyn.MethodHandle.GetFunctionPointer();
-						addr = fnPtr;*/
-
-						/*DynamicMethod dyn = MethodFactory.GetOrGenerateThrowingFunction(field.FieldType);
-						addr = dyn.MethodHandle.GetFunctionPointer();*/
-
-						addr = Mem.Nullptr;
-					}
-				}
-
-				if (field.FieldType == typeof(Pointer<byte>)) {
-					fieldValue = addr;
-				}
-				else {
-					fieldValue = (nint) addr;
-				}
-
-				break;
+			if (Options.HasFlag(ResourceImportLoadOptions.UseNullOnError)) {
+				// idempotent
+				fieldValue = null;
 			}
-
-			case ImportManagedAttribute managedAttr:
-			{
-				/*
-				 * Name is the name of the member
-				 */
-
-				Require.Assert(managedAttr.ManageType == ImportManageType.Managed);
-
-				var fn = managedAttr.Source.GetAnyMethod(name);
-
-				if (fn == null) {
-					Debugger.Break();
-				}
-
-				var ptr = fn.MethodHandle.GetFunctionPointer();
-
-				fieldValue = ptr;
-
-				break;
+			else if (Options.HasFlag(ResourceImportLoadOptions.ThrowOnImportError)) {
+				throw new InvalidOperationException($"Could not find import value for {attribute.Name}!");
 			}
 		}
 
@@ -350,6 +314,83 @@ public sealed class RuntimeResource : IDisposable
 	}
 
 #endregion Import
+
+
+#region
+
+	public object FindImport(ImportAttribute ia, string value = null)
+	{
+		var name     = ia.Name;
+		var absolute = ia.AbsoluteMatch;
+		value ??= ia.Value;
+		value ??= name;
+		var ord = ia.Ordinal;
+
+		var import = ia.ImportType switch
+		{
+			// currying
+
+			ImportType.Signature => GetSignature(value),
+			ImportType.Export    => GetExport(value),
+			ImportType.Offset    => GetOffset(value),
+			ImportType.Symbol    => GetSymbols(value, absolute).ToList()[ord],
+
+			ImportType.Reflection when ia is ImportManagedAttribute ima => GetReflection(ima, value),
+
+			ImportType.None or _ => Mem.Nullptr
+		};
+
+		return import;
+	}
+
+#endregion
+
+#region
+
+	public Pointer<byte> GetOffset(string s)
+		=> Address + (IntPtr.TryParse(s, NumberStyles.HexNumber, null, out var l) ? l : Mem.Nullptr);
+
+	public Pointer<byte> GetExport(string name)
+		=> NativeLibrary.GetExport(Module.BaseAddress, name);
+
+	public Pointer<byte> GetSignature(string signature)
+		=> Scanner.Value.FindSignature(signature);
+
+	public Pointer<byte> GetSymbol(string name, bool absolute = false)
+		=> GetSymbols(name, absolute).FirstOrDefault();
+
+	public IEnumerable<Pointer<byte>> GetSymbols(string name, bool absolute = false)
+	{
+		// TODO: OPTIMIZE
+		if (Symbols.Value == null) {
+			throw new ImportException("Symbols not loaded");
+		}
+
+		Func<Symbol, bool> pred1 = static sym => sym.Tag is SymbolTag.Function or SymbolTag.Data;
+		Func<Symbol, bool> pred2 = absolute ? sym => sym.Name == name : s => s.Name.Contains(name);
+
+		var pred = (Func<Symbol, bool>) Delegate.Combine(pred1, pred2);
+
+		var symbols = Symbols.Value.GetSymbols(name, pred);
+
+		foreach (var symbol in symbols) {
+			var  baseAddress = (Pointer<byte>) Module.BaseAddress;
+			nint ofs         = 0;
+
+			ofs = (nint) symbol.Offset;
+
+			yield return baseAddress + ofs;
+		}
+	}
+
+	public object GetReflection(ImportManagedAttribute managedAttr, string name)
+	{
+		var fn  = managedAttr.Source.GetAnyMethod(name);
+		var ptr = fn?.MethodHandle.GetFunctionPointer();
+		return ptr;
+	}
+
+#endregion
 
 #region Manager
 
@@ -401,94 +442,6 @@ public sealed class RuntimeResource : IDisposable
 
 	public bool TryAddResourceManager(Assembly asm, ResourceManager mgr)
 		=> m_managers.TryAdd(asm, mgr);
-
-#endregion
-
-
-#region
-
-	public Pointer<byte> FindImport(ImportAttribute ia, string value = null)
-	{
-		var name        = ia.Name;
-		var importType       = default(ImportType);
-		var absolute = ia.AbsoluteMatch;
-		var ord      = 0;
-
-		switch (ia) {
-			case ImportUnmanagedAttribute iua:
-				value ??= iua.Value;
-				importType    =   iua.ImportType;
-				ord   =   iua.Ordinal;
-				break;
-		}
-
-		value ??= name;
-
-		var import = importType switch
-		{
-			// currying
-
-			ImportType.Signature => GetSignature(value),
-			ImportType.Export    => GetExport(value),
-			ImportType.Offset    => GetOffset(value),
-			ImportType.Symbol    => GetSymbols(value, absolute).ToList()[ord],
-			_                    => Mem.Nullptr
-		};
-
-		return import;
-	}
-
-	public static Pointer<byte> FindImport(ProcessModule module, string value, ImportType it, bool absolute = false)
-	{
-		using var resource = new RuntimeResource(module, value);
-
-		return resource.FindImport(new ImportUnmanagedAttribute(module.ModuleName, it, value)
-		{
-			AbsoluteMatch = absolute
-		}, value);
-	}
-
-	public static Pointer<byte> FindImport(string moduleName, string value, ImportType it)
-		=> FindImport(Process.GetCurrentProcess().FindModule(moduleName), value, it);
-
-#endregion
-
-#region
-
-	public Pointer<byte> GetOffset(string s)
-		=> Address + (IntPtr.TryParse(s, NumberStyles.HexNumber, null, out var l) ? l : Mem.Nullptr);
-
-	public Pointer<byte> GetExport(string name)
-		=> NativeLibrary.GetExport(Module.BaseAddress, name);
-
-	public Pointer<byte> GetSignature(string signature)
-		=> Scanner.Value.FindSignature(signature);
-
-	public Pointer<byte> GetSymbol(string name, bool absolute = false)
-		=> GetSymbols(name, absolute).FirstOrDefault();
-
-	public IEnumerable<Pointer<byte>> GetSymbols(string name, bool absolute = false)
-	{
-		if (Symbols.Value == null) {
-			throw new ImportException("Symbols not loaded");
-		}
-
-		Func<Symbol, bool> pred1 = static sym => sym.Tag is SymbolTag.Function or SymbolTag.Data;
-		Func<Symbol, bool> pred2 = absolute ? sym => sym.Name == name : s => s.Name.Contains(name);
-
-		var pred = (Func<Symbol, bool>) Delegate.Combine(pred1, pred2);
-
-		var symbols = Symbols.Value.GetSymbols(name, pred);
-
-		foreach (var symbol in symbols) {
-			var  baseAddress = (Pointer<byte>) Module.BaseAddress;
-			nint ofs         = 0;
-
-			ofs = (nint) symbol.Offset;
-
-			yield return baseAddress + ofs;
-		}
-	}
 
 #endregion
 

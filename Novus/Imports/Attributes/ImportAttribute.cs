@@ -14,18 +14,21 @@ namespace Novus.Imports.Attributes;
 [AttributeUsage(AttributeTargets.Field  | AttributeTargets.Property)]
 public abstract class ImportAttribute : Attribute
 {
-	protected ImportAttribute(string name, ImportManageType manageType)
+
+	protected ImportAttribute(string name) : this(name, null)
 	{
-		Name       = name;
-		ManageType = manageType;
 	}
 
-	protected ImportAttribute(ImportManageType manageType) : this(null, manageType) { }
+	protected ImportAttribute([MN] string name, [CBN] string value)
+	{
+		Name  = name;
+		Value = value;
+	}
 
 	/// <summary>
 	/// Name of the import, if applicable. If <c>null</c>, the name of the annotated member will be used.
 	/// </summary>
-	[CBN]
+	[MN]
 	public string Name { get; set; }
 
 	/// <summary>
@@ -49,22 +52,17 @@ public abstract class ImportAttribute : Attribute
 	[CBN]
 	public string Value { get; set; }
 
-	public ImportManageType ManageType { get; }
-
 	public bool AbsoluteMatch { get; set; }
 
 	public ImportType ImportType { get; set; }
 
-}
+	public int Ordinal { get; set; }
 
-public enum ImportManageType
-{
-	Unmanaged,
-	Managed
 }
 
 public enum ImportType
 {
+	None = 0,
 
 	/// <seea cref="RuntimeResource.GetSignature"/>
 	Signature,
@@ -76,6 +74,10 @@ public enum ImportType
 	Symbol,
 
 	/// <seealso cref="RuntimeResource.GetExport"/>
-	Export
+	Export,
+
+	Reflection
 
 }
+
+public union ImportUnionAttribute(ImportUnmanagedAttribute, ImportManagedAttribute, ImportClrAttribute);

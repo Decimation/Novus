@@ -97,6 +97,7 @@ public unsafe struct MethodTable
 
 				var canon = (MethodTable*) union_getPointer(addr);
 				return ((Pointer<MethodTable>) canon).Reference.m_union1;
+
 				// return canon->EEClass;
 			}
 
@@ -171,6 +172,17 @@ public unsafe struct MethodTable
 		}
 	}
 
+	internal int HasLayout
+	{
+		get
+		{
+			fixed (MethodTable* pThis = &this) {
+				return Func_HasLayout(pThis);
+			}
+		}
+
+	}
+
 	/// <summary>
 	/// <see cref="NativeLayoutInfo"/>
 	/// </summary>
@@ -182,6 +194,9 @@ public unsafe struct MethodTable
 	/// </summary>
 	[field: ImportClr("Sym_GetRank", ImportType.Symbol)]
 	private static delegate* unmanaged[Thiscall]<MethodTable*, uint> Func_GetRank { get; }
+
+	[field: ImportClr("Sym_HasLayout", ImportType.Symbol)]
+	private static delegate* unmanaged[Thiscall]<MethodTable*, int> Func_HasLayout { get; }
 
 }
 

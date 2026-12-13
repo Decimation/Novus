@@ -2,6 +2,7 @@
 // Date: 2025/02/05 @ 14:02:22
 
 using System.Runtime.InteropServices;
+
 // ReSharper disable InconsistentNaming
 
 namespace Novus.Win32.Structures.AdvApi32;

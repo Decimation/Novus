@@ -9237,4 +9237,4 @@ public enum NtStatus : uint
 	/// The chain of virtual hard disks is inaccessible. There was an error opening a virtual hard disk further up the chain.
 	/// </summary>
 	VHD_DIFFERENCING_CHAIN_ERROR_IN_PARENT = 0xC03A0019,
-};
+}

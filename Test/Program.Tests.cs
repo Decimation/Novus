@@ -27,6 +27,7 @@ using Novus.Utilities;
 using Novus.Win32;
 using Novus.Win32.Structures.AdvApi32;
 using Novus.Win32.Structures.DbgHelp;
+using Novus.Win32.Structures.Other;
 using UnitTest.TestTypes;
 
 namespace Test;

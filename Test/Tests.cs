@@ -18,6 +18,7 @@ using Novus.Runtime.Meta;
 using Novus.Utilities;
 using Novus.Win32;
 using Novus.Win32.Structures.Kernel32;
+using Novus.Win32.Structures.Other;
 using Novus.Win32.Structures.User32;
 using UnitTest.TestTypes;
 
@@ -35,7 +36,7 @@ public static class Tests2
 	{
 		r = 321;
 	}
-
+	
 	public static unsafe void Test2()
 	{
 		var o = (MyClass2) RuntimeHelpers.GetUninitializedObject(typeof(MyClass2));
@@ -97,7 +98,7 @@ internal class Tests1
 
 	private delegate void ClipboardUpdateCallback();
 
-	private static void WndProc(ref MSG m)
+	private static void WndProc(ref Message m)
 	{
 		if (m.message == WM_CLIPBOARDUPDATE) {
 			// The clipboard contents have changed

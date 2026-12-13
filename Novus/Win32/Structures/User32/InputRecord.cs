@@ -55,15 +55,6 @@ public struct KeyboardInput
 	public nuint       dwExtraInfo;
 }
 
-[Flags]
-public enum KeyEventFlags : uint
-{
-	KEYDOWN     = 0x0000,
-	EXTENDEDKEY = 0x0001,
-	KEYUP       = 0x0002,
-	SCANCODE    = 0x0008,
-	UNICODE     = 0x0004
-}
 
 [StructLayout(LayoutKind.Sequential)]
 public struct HardwareInput
@@ -71,25 +62,6 @@ public struct HardwareInput
 	public int   uMsg;
 	public short wParamL;
 	public short wParamH;
-}
-
-[Flags]
-public enum MouseEventFlags : uint
-{
-	ABSOLUTE        = 0x8000,
-	HWHEEL          = 0x01000,
-	MOVE            = 0x0001,
-	MOVE_NOCOALESCE = 0x2000,
-	LEFTDOWN        = 0x0002,
-	LEFTUP          = 0x0004,
-	RIGHTDOWN       = 0x0008,
-	RIGHTUP         = 0x0010,
-	MIDDLEDOWN      = 0x0020,
-	MIDDLEUP        = 0x0040,
-	VIRTUALDESK     = 0x4000,
-	WHEEL           = 0x0800,
-	XDOWN           = 0x0080,
-	XUP             = 0x0100
 }
 
 [StructLayout(LayoutKind.Explicit)]

@@ -262,7 +262,7 @@ public static class FileSystem
 		if (!File.Exists(filePath) || String.IsNullOrEmpty(filePath))
 			return false;
 		
-		var fileOp = new SHFILEOPSTRUCT
+		var fileOp = new ShFileOpStruct
 		{
 			wFunc  = Native.FO_DELETE,
 			pFrom  = filePath + '\0', // The path should be null-terminated

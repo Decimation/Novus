@@ -1,12 +1,10 @@
-﻿using Novus.Win32.Structures.User32;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Text;
-using Novus.Utilities;
-using Novus.Win32.Structures.DbgHelp;
+using Novus.Win32.Structures.User32;
 
 namespace Novus.Win32;
 
-public static unsafe partial class Native
+public static partial class Native
 {
 
 	[DllImport(SHELL32_DLL, CharSet = CharSet.Unicode)]
@@ -17,7 +15,7 @@ public static unsafe partial class Native
 
 	[DllImport(SHELL32_DLL, CharSet = CharSet.Unicode, SetLastError = true)]
 	[return: MA(UT.Bool)]
-	public static extern bool SHFileOperation(ref SHFILEOPSTRUCT op);
+	public static extern bool SHFileOperation(ref ShFileOpStruct op);
 
 	[DllImport(SHELL32_DLL, SetLastError = true)]
 	public static extern nint CommandLineToArgvW([MA(UT.LPWStr)] string commandLine, out int argumentCount);

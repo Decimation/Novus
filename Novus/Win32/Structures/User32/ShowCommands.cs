@@ -2,7 +2,7 @@
 // ReSharper disable IdentifierTypo
 namespace Novus.Win32.Structures.User32;
 
-public enum ShowCommands : int
+public enum ShowCommands
 {
 	SW_HIDE            = 0,
 	SW_SHOWNORMAL      = 1,

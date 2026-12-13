@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 namespace Novus.Win32.Structures.Other;
 
 [StructLayout(LayoutKind.Sequential)]
-public partial struct AccessMask : IEquatable<AccessMask>
+public struct AccessMask : IEquatable<AccessMask>
 {
 
 	[Flags]

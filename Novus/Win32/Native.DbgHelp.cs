@@ -1,11 +1,8 @@
-﻿#nullable enable
-#pragma warning disable SYSLIB1054
+﻿#pragma warning disable SYSLIB1054
+using System.Runtime.InteropServices;
+using System.Text;
 using Novus.Utilities;
 using Novus.Win32.Structures.DbgHelp;
-using System.Diagnostics;
-using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
-using System.Text;
 
 // ReSharper disable ArrangeAttributes
 // ReSharper disable IdentifierTypo

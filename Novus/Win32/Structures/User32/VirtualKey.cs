@@ -3,7 +3,7 @@
 
 #pragma warning disable CA1069
 namespace Novus.Win32.Structures.User32;
-public enum VirtualKey : int
+public enum VirtualKey
 {
 	///<summary>
 	///Left mouse button

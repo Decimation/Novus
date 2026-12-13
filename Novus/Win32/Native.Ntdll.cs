@@ -38,7 +38,7 @@ public static unsafe partial class Native
 
 }
 
-public enum ObjectInformationClass : int
+public enum ObjectInformationClass
 {
 
 	ObjectBasicInformation    = 0,

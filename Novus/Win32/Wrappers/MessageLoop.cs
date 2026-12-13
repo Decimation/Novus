@@ -1,5 +1,5 @@
-﻿using System.Runtime.Versioning;
-using Novus.OS;
+﻿using System.Diagnostics;
+using System.Runtime.Versioning;
 using Novus.Runtime;
 using Novus.Win32.Structures.User32;
 
@@ -33,7 +33,7 @@ public class MessageLoop
 
 	/// <summary>Gets a value indicating whether this <see cref="MessageLoop"/> is running.</summary>
 	/// <value><see langword="true"/> if running; otherwise, <see langword="false"/>.</value>
-	public virtual bool Running { get; private set; } = false;
+	public virtual bool Running { get; private set; }
 
 	/// <summary>
 	/// Cancel the timeout timer. This should be called when the application knows that it wants to keep running, for example when it
@@ -85,10 +85,10 @@ public class MessageLoop
 			timeoutTimerId = Native.SetTimer(uElapse: (uint)timeout.TotalMilliseconds);
 
 		Running = true;
-		MSG msg = new MSG();
+		Message msg = new Message();
 		while (Native.GetMessage(ref msg))
 		{
-			System.Diagnostics.Debug.WriteLine($"Message loop: message={msg.message}");
+			Debug.WriteLine($"Message loop: message={msg.message}");
 
 			try { ProcessMessage?.Invoke(this, new MessageEventArgs(msg)); }
 			catch { }
@@ -100,7 +100,7 @@ public class MessageLoop
 				if (msg.wParam == timeoutTimerId)
 				{
 					timeoutTimerId = IntPtr.Zero;
-					Native.PostQuitMessage(0);
+					Native.PostQuitMessage();
 				}
 			}
 			else if (msg.message == callbackMsg)
@@ -119,14 +119,14 @@ public class MessageLoop
 		Running = false;
 	}
 
-	/// <summary>Holds a copy of the MSG instance retrieved by GetMessage.</summary>
+	/// <summary>Holds a copy of the Message instance retrieved by GetMessage.</summary>
 	/// <seealso cref="EventArgs"/>
 	public class MessageEventArgs : EventArgs
 	{
-		internal MessageEventArgs(MSG msg) => MSG = msg;
+		internal MessageEventArgs(Message msg) => MSG = msg;
 
-		/// <summary>Gets or sets the MSG.</summary>
-		/// <value>The MSG.</value>
-		public MSG MSG { get; set; }
+		/// <summary>Gets or sets the Message.</summary>
+		/// <value>The Message.</value>
+		public Message MSG { get; set; }
 	}
 }

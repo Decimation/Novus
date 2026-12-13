@@ -1,8 +1,8 @@
 ﻿// Author: Deci | Project: Novus | Name: SERVICE_STATUS.cs
 // Date: 2025/02/05 @ 14:02:25
 
-using Win32Error = uint;
 using System.Runtime.InteropServices;
+using Win32Error = uint;
 
 // ReSharper disable InconsistentNaming
 

@@ -31,4 +31,4 @@ public struct ModuleEntry32
 			$"{nameof(modBaseSize)}: {modBaseSize}, {nameof(hModule)}: {hModule}, {nameof(szModule)}: {szModule}, " +
 			$"{nameof(szExePath)}: {szExePath}";
 	}
-};
+}

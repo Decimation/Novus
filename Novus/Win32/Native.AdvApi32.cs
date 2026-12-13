@@ -1,8 +1,9 @@
 ﻿// Author: Deci | Project: Novus | Name: Native.AdvApi32.cs
 // Date: 2025/02/05 @ 14:02:43
 
-using Novus.Win32.Structures.AdvApi32;
 using System.Runtime.InteropServices;
+using Novus.Win32.Structures.AdvApi32;
+
 #pragma warning disable CS1574, CS1584, CS1581, CS1580
 
 namespace Novus.Win32;

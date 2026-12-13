@@ -6,7 +6,7 @@
 namespace Novus.Win32.Structures.User32;
 
 [StructLayout(LayoutKind.Sequential)]
-public struct FLASHWINFO
+public struct FlashWInfo
 {
 	public uint            cbSize;
 	public nint          hwnd;

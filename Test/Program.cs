@@ -164,6 +164,12 @@ public static unsafe partial class Program
 		foreach (var v in FileSystem.EnumerateInPath("magic.mgc")) {
 			Console.WriteLine(v);
 		}
+
+		var w = Native.FindWindow("Calculator");
+		Console.WriteLine(w);
+		var s = Native.FocusWindow(w);
+		Console.WriteLine(s);
+
 	}
 
 }

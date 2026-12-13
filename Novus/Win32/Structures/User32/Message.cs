@@ -4,9 +4,9 @@ namespace Novus.Win32.Structures.User32;
 
 /// <summary>Contains message information from a thread's message queue.</summary>
 // https://docs.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-msg typedef struct tagMSG { HWND hwnd; UINT message; WPARAM
-// wParam; LPARAM lParam; DWORD time; POINT pt; DWORD lPrivate; } MSG, *PMSG, *NPMSG, *LPMSG;
+// wParam; LPARAM lParam; DWORD time; POINT pt; DWORD lPrivate; } Message, *PMSG, *NPMSG, *LPMSG;
 [StructLayout(LayoutKind.Sequential)]
-public struct MSG
+public struct Message
 {
 	/// <summary>
 	/// A handle to the window whose window procedure receives the message. This member is NULL when the message is a thread message.
@@ -31,7 +31,7 @@ public struct MSG
 	/// <summary>The vertical cursor position, in screen coordinates, when the message was posted.</summary>
 	public int pt_y;
 
-	/// <summary>Initializes a new instance of the <see cref="MSG"/> struct.</summary>
+	/// <summary>Initializes a new instance of the <see cref="Message"/> struct.</summary>
 	/// <param name="hwnd">
 	/// A handle to the window whose window procedure receives the message. This member is NULL when the message is a thread message.
 	/// </param>
@@ -41,7 +41,7 @@ public struct MSG
 	/// <param name="pt_x">The horizontal cursor position, in screen coordinates, when the message was posted.</param>
 	/// <param name="pt_y">The vertical cursor position, in screen coordinates, when the message was posted.</param>
 	/// <param name="time">The time at which the message was posted.</param>
-	public MSG(nint hwnd, uint msg, nint wParam, nint lParam, int pt_x = default, int pt_y = default,
+	public Message(nint hwnd, uint msg, nint wParam, nint lParam, int pt_x = default, int pt_y = default,
 	           uint time = default)
 	{
 		this.hwnd   = hwnd;

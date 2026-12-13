@@ -1,14 +1,10 @@
 ﻿// global using LI = System.Runtime.InteropServices.LibraryImportAttribute;
 
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
-using JetBrains.Annotations;
 using Novus.Memory;
-using Novus.OS;
 using Novus.Runtime;
 using Novus.Win32.Structures.DbgHelp;
 using Novus.Win32.Structures.Kernel32;
@@ -16,6 +12,7 @@ using Novus.Win32.Structures.Ntdll;
 using Novus.Win32.Structures.Other;
 using Novus.Win32.Structures.User32;
 using Novus.Win32.Wrappers;
+
 // ReSharper disable AnnotateNotNullParameter
 
 // #pragma warning disable CA1401, CA2101
@@ -34,25 +31,6 @@ namespace Novus.Win32;
 [SupportedOSPlatform(RuntimeInformationExtensions.OS_WIN)]
 public static unsafe partial class Native
 {
-
-#region
-
-#pragma warning disable CA1416
-
-	/// <summary>
-	/// Error sentinel value
-	/// </summary>
-	public const int ERROR_SV = -1;
-
-	public const int ERROR_SUCCESS = 0;
-
-	public const nuint NUINT_MAXVALUE = UInt32.MaxValue;
-
-	public const int SIZE_1024 = 1 << 10;
-
-	public const uint ZERO_U = 0u;
-
-#endregion
 
 #region DLL
 
@@ -73,8 +51,28 @@ public static unsafe partial class Native
 	public const string UCRTBASE_DLL  = "ucrtbase.dll";
 	public const string UNAME_DLL     = "getuname.dll";
 	public const string ADVAPI32_DLL  = "advapi32.dll";
+	public const string COMDLG32_DLL  = "Comdlg32.dll";
 
 #pragma warning restore CA1416
+
+#endregion
+
+#region Constants
+
+#pragma warning disable CA1416
+
+	/// <summary>
+	/// Error sentinel value
+	/// </summary>
+	public const int ERROR_SV = -1;
+
+	public const int ERROR_SUCCESS = 0;
+
+	public const nuint NUINT_MAXVALUE = UInt32.MaxValue;
+
+	public const int SIZE_1024 = 1 << 10;
+
+	public const uint ZERO_U = 0u;
 
 #endregion
 
@@ -139,9 +137,6 @@ public static unsafe partial class Native
 		return invalid;
 	}
 
-	public static void BringConsoleWindowToFront()
-		=> SetForegroundWindow(GetConsoleWindow());
-
 #endregion
 
 #region Windows
@@ -189,9 +184,9 @@ public static unsafe partial class Native
 
 	public static void FlashWindow(nint hWnd)
 	{
-		var fInfo = new FLASHWINFO
+		var fInfo = new FlashWInfo
 		{
-			cbSize    = (uint) Marshal.SizeOf<FLASHWINFO>(),
+			cbSize    = (uint) Marshal.SizeOf<FlashWInfo>(),
 			hwnd      = hWnd,
 			dwFlags   = FlashWindowType.FLASHW_ALL,
 			uCount    = 8,

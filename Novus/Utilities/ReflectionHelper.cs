@@ -120,27 +120,26 @@ public static class ReflectionHelper
 			var infos  = type.GetAnyMembers(fname);
 			var member = infos.FirstOrDefault();
 
-			switch (member) {
-				case PI { MemberType: MemberTypes.Property } prop: return prop.GetBackingField();
-
-				case FI fi: return fi;
-
-				default: return null;
-			}
+			return member switch
+			{
+				PI { MemberType: MemberTypes.Property } prop => prop.GetBackingField(),
+				FI fi                                        => fi,
+				_                                            => null
+			};
 
 		}
 
 		public IEnumerable<FI> GetAllBackingFields()
 		{
 			var rg = type.GetRuntimeFields()
-			          .Where(static f => f.Name.Contains(SN_BACKING_FIELD));
+			             .Where(static f => f.Name.Contains(SN_BACKING_FIELD));
 			return rg;
 		}
 
 		public FI GetBackingField(string name)
 		{
 			var fi = type.GetRuntimeFields()
-			          .FirstOrDefault(fld => Regex.IsMatch(fld.Name, $@"\A<{name}>{SN_BACKING_FIELD}\Z"));
+			             .FirstOrDefault(fld => Regex.IsMatch(fld.Name, $@"\A<{name}>{SN_BACKING_FIELD}\Z"));
 
 			return fi;
 		}
@@ -148,7 +147,7 @@ public static class ReflectionHelper
 		public IEnumerable<Type> GetImplementations()
 		{
 			var types = type.Assembly.GetTypes()
-			             .Where(p => type.IsAssignableFrom(p) && p.IsClass);
+			                .Where(p => type.IsAssignableFrom(p) && p.IsClass);
 			return types;
 		}
 
@@ -164,7 +163,7 @@ public static class ReflectionHelper
 				var b = c.IsInteger;
 
 				var bb = b && (int) c % 2 == 1;
-				return bb || ExtraSInt.Contains(type) || type.IsReal || type.ImplementsInterface(typeof(ISignedNumber<>), out _);
+				return bb || ExtraSIntTypes.Contains(type) || type.IsReal || type.ImplementsInterface(typeof(ISignedNumber<>), out _);
 			}
 		}
 
@@ -176,7 +175,7 @@ public static class ReflectionHelper
 				var b = c.IsInteger;
 
 				var bb = b && (int) c % 2 == 0;
-				return bb || ExtraUInt.Contains(type) || type.ImplementsInterface(typeof(IUnsignedNumber<>), out _);
+				return bb || ExtraUIntTypes.Contains(type) || type.ImplementsInterface(typeof(IUnsignedNumber<>), out _);
 			}
 		}
 
@@ -186,9 +185,10 @@ public static class ReflectionHelper
 		{
 			get
 			{
-				bool b = Type.GetTypeCode(type).IsInteger;
+				var  c = Type.GetTypeCode(type);
+				bool b = c.IsInteger;
 
-				return b || ExtraSInt.Contains(type) || ExtraUInt.Contains(type) || type.ImplementsInterface(typeof(IBinaryInteger<>), out _);
+				return b || ExtraSIntTypes.Contains(type) || ExtraUIntTypes.Contains(type) || type.ImplementsInterface(typeof(IBinaryInteger<>), out _);
 			}
 		}
 
@@ -199,10 +199,10 @@ public static class ReflectionHelper
 				var c     = Type.GetTypeCode(type);
 				var case1 = c.IsReal;
 
-				// Special case
-				var case2 = type == typeof(Half);
+				var case2 = DecimalTypes.Contains(type);
+				var case3 = MinFloatTypes.Contains(type);
 
-				return case1 || case2 || type.ImplementsInterface(typeof(IFloatingPoint<>), out _);
+				return case1 || case2 || case3 || type.ImplementsInterface(typeof(IFloatingPoint<>), out _);
 			}
 		}
 
@@ -284,8 +284,8 @@ public static class ReflectionHelper
 		public IEnumerable<Type> GetGenericImplementations()
 		{
 			var impl = type.Assembly.GetTypes()
-			            .Where(static t1 => t1 is { IsAbstract: false, IsInterface: false })
-			            .Where(t2 => t2.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == type));
+			               .Where(static t1 => t1 is { IsAbstract: false, IsInterface: false })
+			               .Where(t2 => t2.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == type));
 
 			return impl;
 		}
@@ -304,8 +304,11 @@ public static class ReflectionHelper
 	}
 
 
-	private static readonly Type[] ExtraUInt = [typeof(UInt128), typeof(nuint)];
-	private static readonly Type[] ExtraSInt = [typeof(Int128), typeof(nint), typeof(BigInteger)];
+	private static readonly Type[] ExtraUIntTypes = [typeof(UInt128), typeof(nuint)];
+	private static readonly Type[] ExtraSIntTypes = [typeof(Int128), typeof(nint), typeof(BigInteger)];
+
+	private static readonly Type[] DecimalTypes  = [typeof(Decimal), typeof(Decimal32), typeof(Decimal64), typeof(Decimal128)];
+	private static readonly Type[] MinFloatTypes = [typeof(Half), typeof(BFloat16)];
 
 #region Special names
 
@@ -354,8 +357,6 @@ public static class ReflectionHelper
 
 	}
 
-	private sealed class UnmanagedDummyType<T> where T : unmanaged { }
-
 	/// <param name="method">Method to execute</param>
 	extension(MI method)
 	{
@@ -377,6 +378,22 @@ public static class ReflectionHelper
 
 	}
 
+	extension(MMI member)
+	{
+
+		public FI GetResolvedField()
+		{
+			var field = member.MemberType == MemberTypes.Property
+				            ? member.DeclaringType.GetBackingField(member.Name)
+				            : member as FI;
+
+			return field;
+		}
+
+	}
+
+	private sealed class UnmanagedDummyType<T> where T : unmanaged { }
+
 #region Assemblies
 
 	extension([CBN] Assembly asm)
@@ -385,7 +402,7 @@ public static class ReflectionHelper
 		public ISet<AssemblyName> DumpDependencies()
 		{
 			asm ??= Assembly.GetCallingAssembly();
-				
+
 			var hs = new HashSet<AssemblyName>();
 
 			var dependencies = asm.GetNonSystemReferencedAssemblies();
@@ -556,15 +573,6 @@ public static class ReflectionHelper
 		}
 
 		return rg;
-	}
-
-	public static FI GetResolvedField(this MMI member)
-	{
-		var field = member.MemberType == MemberTypes.Property
-			            ? member.DeclaringType.GetBackingField(member.Name)
-			            : member as FI;
-
-		return field;
 	}
 
 }

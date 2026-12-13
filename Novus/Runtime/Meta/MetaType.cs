@@ -77,7 +77,9 @@ public unsafe class MetaType : MetaClrStructure<MethodTable>
 	/// <summary>
 	///     Size of instance fields
 	/// </summary>
-	public int InstanceFieldsSize => BaseSize - BaseSizePadding;
+	public int InstanceFieldsSize => Value.Reference.NumInstanceFieldBytes;
+
+	public int Size2 => AsTypeHandle.GetSize();
 
 	public CorInterfaceType InterfaceType => EEClass.Reference.InterfaceType;
 
@@ -94,11 +96,11 @@ public unsafe class MetaType : MetaClrStructure<MethodTable>
 
 	public IEnumerable<MetaField> Fields
 		=> RuntimeType.GetRuntimeFields()
-			.Select(f => new MetaField(f));
+		              .Select(f => new MetaField(f));
 
 	public IEnumerable<MetaMethod> Methods
 		=> RuntimeType.GetRuntimeMethods()
-			.Select(m => new MetaMethod(m));
+		              .Select(m => new MetaMethod(m));
 
 	private Pointer<EEClassNativeLayoutInfo> NativeLayoutInfo
 	{
@@ -183,7 +185,7 @@ public unsafe class MetaType : MetaClrStructure<MethodTable>
 				{
 					var infos = mi2.GetParameters();
 
-					return mi2.Name                    == nameof(Mem.SizeOf)
+					return mi2.Name                  == nameof(Mem.SizeOf)
 					       && infos.Length           == 2
 					       && infos[1].ParameterType == typeof(SizeOfOption);
 				});
@@ -221,6 +223,8 @@ public unsafe class MetaType : MetaClrStructure<MethodTable>
 	public MetaType ParentType => (Pointer<MethodTable>) Value.Reference.Parent;
 
 	public CorElementType ArrayElementType => Value.Reference.ElementTypeHandle.CorElementType;
+
+	public TypeHandle AsTypeHandle => ObjectUtility.GetTypeHandle(RuntimeType);
 
 	public Type RuntimeType => ObjectUtility.GetType(Value.Cast<MethodTable>());
 
@@ -292,4 +296,5 @@ public unsafe class MetaType : MetaClrStructure<MethodTable>
 	{
 		return Equals(left, right);
 	}
+
 }

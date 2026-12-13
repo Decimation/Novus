@@ -63,11 +63,11 @@ public unsafe struct TypeHandle
 	/// </summary>
 	/// <remarks>This is only safe to call if <see cref="IsTypeDesc"/> returned <see langword="false"/>.</remarks>
 	[MethodImpl(MImplO.AggressiveInlining)]
-	public MethodTable* AsMethodTable()
+	public Pointer<MethodTable> AsMethodTable()
 	{
 		Debug.Assert(!IsTypeDesc);
 
-		return (MethodTable*) m_asTAddr;
+		return m_asTAddr;
 	}
 
 	/// <summary>
@@ -75,11 +75,11 @@ public unsafe struct TypeHandle
 	/// </summary>
 	/// <remarks>This is only safe to call if <see cref="IsTypeDesc"/> returned <see langword="true"/>.</remarks>
 	[MethodImpl(MImplO.AggressiveInlining)]
-	public TypeDesc* AsTypeDesc()
+	public Pointer<TypeDesc> AsTypeDesc()
 	{
 		Debug.Assert(IsTypeDesc);
 
-		return (TypeDesc*) ((nint) m_asTAddr & ~2); // Drop the second lowest bit.
+		return ((nint) m_asTAddr & ~2); // Drop the second lowest bit.
 	}
 
 	public static bool AreSameType(TypeHandle left, TypeHandle right) => left.m_asTAddr == right.m_asTAddr;
@@ -90,6 +90,26 @@ public unsafe struct TypeHandle
 			return Func_CanCastTo(__this, handle);
 
 		}
+	}
+
+	/// <summary>
+	/// Equals <seealso cref="RuntimeHelpers.SizeOf"/>
+	/// </summary>
+	public int GetSize()
+	{
+		//https://github.com/dotnet/runtime/blob/ae989d4dc9599943d80ff5ba833ec07eead71a11/src/coreclr/vm/typehandle.cpp#L47
+		var cor = CorElementType;
+
+		if (cor == CorElementType.ValueType) {
+			if (IsTypeDesc) {
+				return (int) AsMethodTable().Reference.NativeLayoutInfo.Reference.Size;
+			}
+			else {
+				return AsMethodTable().Reference.NumInstanceFieldBytes;
+			}
+		}
+
+		return TokenHelper.SizeOfElementType(cor);
 	}
 
 #region

@@ -105,6 +105,7 @@ public static class TokenHelper
 	/// <summary>
 	///     <exception cref="Exception">If size is unknown</exception>
 	/// </summary>
+	/// <a href="https://github.com/dotnet/runtime/blob/main/src/coreclr/vm/siginfo.cpp#L54">Source</a>
 	public static int SizeOfElementType(CorElementType t)
 	{
 		switch (t) {

@@ -19,8 +19,12 @@ public class ImportManagedAttribute : ImportAttribute
 	public ImportManagedAttribute(Type source, string name) : base(name)
 	{
 		Source = source;
+		ImportType = ImportType.Reflection;
 	}
 
+	/// <summary>
+	/// <see cref="ImportType"/>: <see cref="ImportType.Reflection" /> type
+	/// </summary>
 	public Type Source { get; set; }
 
 }

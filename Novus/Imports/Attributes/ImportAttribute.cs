@@ -47,6 +47,7 @@ public abstract class ImportAttribute : Attribute
 	///     <item>
 	///  <see cref="ImportType.Export" />: Export name
 	///     </item>
+	/// 
 	/// </list>
 	/// </summary>
 	[CBN]
@@ -76,6 +77,7 @@ public enum ImportType
 	/// <seealso cref="RuntimeResource.GetExport"/>
 	Export,
 
+	/// <seealso cref="RuntimeResource.GetReflection"/>
 	Reflection
 
 }

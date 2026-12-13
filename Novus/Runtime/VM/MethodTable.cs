@@ -183,6 +183,18 @@ public unsafe struct MethodTable
 
 	}
 
+	internal int NumInstanceFieldBytes
+	{
+		get
+		{
+			//https://github.com/dotnet/runtime/blob/ae989d4dc9599943d80ff5ba833ec07eead71a11/src/coreclr/vm/methodtable.inl#L125
+			// GetBaseSize() - GetClass()->GetBaseSizePadding();
+			return BaseSize - EEClass.Reference.BaseSizePadding;
+		}
+	}
+
+	#region 
+
 	/// <summary>
 	/// <see cref="NativeLayoutInfo"/>
 	/// </summary>
@@ -197,6 +209,8 @@ public unsafe struct MethodTable
 
 	[field: ImportClr("Sym_HasLayout", ImportType.Symbol)]
 	private static delegate* unmanaged[Thiscall]<MethodTable*, int> Func_HasLayout { get; }
+
+	#endregion
 
 }
 

@@ -155,7 +155,7 @@ public static unsafe class ObjectUtility
 	/// <summary>
 	/// Equals <see cref="MetaType.ComponentSize"/>
 	/// </summary>
-	/// <see cref="RuntimeHelpers.GetElementSize"/>
+	/// <seealso cref="RuntimeHelpers.GetElementSize"/>
 	public static int GetElementSize(object o) => Func_GetElementSize(o);
 
 	extension(object o)
@@ -164,8 +164,16 @@ public static unsafe class ObjectUtility
 		public Pointer<ClrObject> AsClrObject()
 			=> Unsafe.As<object, Pointer<ClrObject>>(ref o);
 
-		public ObjectProxy AsObjectProxy()
+		public ObjectProxy GetObjectProxy()
 			=> Unsafe.As<ObjectProxy>(o);
+
+		/// <remarks>Equals <seealso cref="RuntimeHelpers.GetRawData"/></remarks>
+		public ref byte GetRawData() =>
+			ref o.GetObjectProxy().Data;
+
+		/// <remarks>Equals <seealso cref="RuntimeHelpers.GetMethodTableRef"/></remarks>
+		public ref nint GetMethodTableRef()
+			=> ref Unsafe.Subtract(ref Unsafe.As<byte, nint>(ref o.GetRawData()), 1);
 
 	}
 
@@ -495,7 +503,7 @@ public static unsafe class ObjectUtility
 		return Unsafe.Read<T>(p2);
 	}
 
-	
+
 	public static object ReadFromBytes(byte[] rg)
 		=> ReadFromBytes<object>(rg);
 
@@ -526,7 +534,6 @@ public static unsafe class ObjectUtility
 	/// </summary>
 	/// <typeparam name="T">Type to initialize</typeparam>
 	/// <param name="destInstPtr">Memory within which to initialize the instance</param>
-	/// <param name="ctorArgs"></param>
 	/// <returns>An instance of type <typeparamref name="T"/> initialized within <paramref name="destInstPtr"/></returns>
 	/// <remarks>This function is analogous to <em>placement <c>new</c></em> in C++</remarks>
 	public static ref T New<T>(ref T destRef, Pointer<byte> destInstPtr = default, object[] ctorArgs = null) where T : class

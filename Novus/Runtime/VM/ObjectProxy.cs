@@ -19,6 +19,7 @@ namespace Novus.Runtime.VM;
 ///         <para><c>pData</c> is what <c>Object::GetData()</c> returns in VM.</para>
 ///         <para><c>pData</c> is also equal to offsetting the pointer by <see cref="OffsetOptions.Fields" />. </para>
 ///         <para>From <see cref="System.Runtime.CompilerServices.JitHelpers" />. </para>
+/// <para>Equals <see cref="System.Runtime.CompilerServices.RuntimeHelpers.RawData"/></para>
 ///     </remarks>
 /// </summary>
 public sealed class ObjectProxy
@@ -30,6 +31,7 @@ public sealed class ObjectProxy
 	/// <remarks>
 	///     <para>Equals <see cref="Mem.AddressOfHeap{T}(T,OffsetOptions)" /> with <see cref="OffsetOptions.Fields" />.</para>
 	///     <para>Equals <see cref="ClrObject.Data" /></para>
+	///     <para>Equals <see cref="System.Runtime.CompilerServices.RuntimeHelpers.RawData" /></para>
 	/// </remarks>
 	public byte Data;
 

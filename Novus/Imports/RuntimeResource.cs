@@ -224,7 +224,7 @@ public sealed class RuntimeResource : IDisposable
 
 
 		foreach (var (attribute, member) in annotatedTuples) {
-			var field = (FI) member;
+			var field = member.GetResolvedField();
 
 			var fieldValue = GetImportValue(attribute, field);
 
@@ -245,6 +245,12 @@ public sealed class RuntimeResource : IDisposable
 		if (attr is { Value: not null } attrVal) {
 			return attrVal.Value;
 		}
+
+		/*
+		if (attr is ImportManagedAttribute {Source: not null} ima) {
+
+		}
+		*/
 
 		foreach (var (asm, manager) in m_managers) {
 			if (attr.Name is { } name && manager.GetObject(name) is { } value) {
@@ -280,14 +286,32 @@ public sealed class RuntimeResource : IDisposable
 		 * Get resource
 		 */
 
-		var importVal = FindImport(attribute, resValue);
+		object origImportVal;
+		var    importVal = FindImport(attribute, resValue);
+		origImportVal = importVal;
 
-		if (importVal is Pointer<byte> ptr) {
-			fieldValue  = (nint) ptr;
+		/*if (importVal is Pointer<byte> ptr) {
+			fieldValue = (nint) ptr;
+		}
+		else if (field.FieldType == typeof(Pointer<byte>) && importVal is nint ntPtr) {
+			fieldValue = (Pointer<byte>) ntPtr;
 		}
 		else {
 			fieldValue = importVal;
-		}
+		}*/
+
+		fieldValue = importVal switch
+		{
+			Pointer<byte> ptr => ptr.Address,
+			nint n            => n,
+			_                 => importVal
+		};
+
+		fieldValue = fieldValue switch
+		{
+			nint n when field.FieldType == typeof(Pointer<byte>) => (Pointer<byte>)n,
+			_ => fieldValue,
+		};
 
 		/*if (field.FieldType == typeof(Pointer<byte>)) {
 			fieldValue = addr;

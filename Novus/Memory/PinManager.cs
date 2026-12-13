@@ -69,7 +69,7 @@ public static class PinManager
 		if (s_pinResetEvents.TryAdd(obj, value)) {
 			var b = ThreadPool.QueueUserWorkItem(_ =>
 			{
-				fixed (byte* p = &obj.AsObjectProxy().Data) {
+				fixed (byte* p = &obj.GetObjectProxy().Data) {
 					value.WaitOne();
 				}
 			}, s);

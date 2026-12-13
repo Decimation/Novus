@@ -160,6 +160,10 @@ public static unsafe partial class Program
 
 		Console.WriteLine(mc2);
 		mc2.doSomething(0xDEAD);
+
+		foreach (var v in FileSystem.EnumerateInPath("magic.mgc")) {
+			Console.WriteLine(v);
+		}
 	}
 
 }

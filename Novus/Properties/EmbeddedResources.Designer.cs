@@ -106,15 +106,6 @@ namespace Novus.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to magic.mgc.
-        /// </summary>
-        internal static string F_Magic {
-            get {
-                return ResourceManager.GetString("F_Magic", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
         internal static byte[] File_types {

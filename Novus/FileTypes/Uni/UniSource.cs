@@ -20,6 +20,8 @@ namespace Novus.FileTypes.Uni;
 
 // TODO: UNISOURCE <--> UNIIMAGE
 
+public union UniSourceUnion(UniSourceFile, UniSourceStream, UniSourceUrl);
+
 public abstract class UniSource : IEquatable<UniSource>, IEqualityOperators<UniSource, UniSource, bool>, IDisposable
 {
 

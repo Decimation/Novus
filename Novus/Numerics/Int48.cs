@@ -11,6 +11,7 @@ namespace Novus.Numerics;
 /// </summary>
 /// <a href="https://github.com/rubendal/BitStream">See</a>
 [Serializable]
+[Obsolete]
 public struct Int48
 {
 	private byte m_b0, m_b1, m_b2, m_b3, m_b4, m_b5;
@@ -52,6 +53,7 @@ public struct Int48
 /// </summary>
 /// <a href="https://github.com/rubendal/BitStream">See</a>
 [Serializable]
+[Obsolete]
 public struct UInt48
 {
 	private byte m_b0, m_b1, m_b2, m_b3, m_b4, m_b5;

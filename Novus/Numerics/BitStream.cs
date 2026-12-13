@@ -12,13 +12,12 @@ using File = System.IO.File;
 
 namespace Novus.Numerics;
 
+//TODO:FIX
 /// <summary>
 /// Stream wrapper to use bit-level operations
 /// </summary>
 /// <a href="https://github.com/rubendal/BitStream">See</a>
 [Obsolete($"Use {nameof(BitArray)}")]
-
-//TODO:FIX
 public class BitStream : IDisposable, IAsyncDisposable
 {
 

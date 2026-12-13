@@ -212,8 +212,6 @@ public static class Global
 		s_logger = LoggerFactoryInt.CreateLogger(LIB_NAME);
 		s_logger.LogTrace($"{nameof(Global)} invoked");
 
-		// Assembly = Assembly.GetExecutingAssembly();
-
 #if NCLRI
 #warning NCLRI mode
 		s_logger.LogInformation("{Build} build!", BUILD_NCLRI);
@@ -275,7 +273,7 @@ public static class Global
 			s_logger.LogWarning("Compatibility check failed!");
 		}
 
-		NativeLibrary.SetDllImportResolver(Assembly.GetExecutingAssembly(), DllImportResolver);
+		NativeLibrary.SetDllImportResolver(Assembly, DllImportResolver);
 
 		Clr = new RuntimeResource(CLR_MODULE);
 
@@ -286,43 +284,13 @@ public static class Global
 		AppDomain.CurrentDomain.ProcessExit += (sender, args) =>
 		{
 			//Close();
+			s_logger.LogInformation("App domain process exit");
 		};
 
 		IsSetup = true;
 
 		s_logger.LogInformation("Loaded runtime resource {ClrRR}", Clr);
 	}
-
-	public static nint DllImportResolver(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
-	{
-		if (libraryName == MagicNative.MAGIC_LIB_PATH) {
-			return NativeLibrary.Load(Path.Combine(DataFolder, MagicNative.MAGIC_LIB_PATH), assembly, searchPath);
-		}
-
-		return IntPtr.Zero;
-	}
-
-	/*[CBN]
-	[SupportedOSPlatform(RuntimeInformationExtensions.OS_WIN)]
-	public static string GetPdbFile()
-	{
-		// var pdbFile = Path.Join(DataFolder, CLR_PDB);
-		// File.WriteAllBytes(pdbFile, EmbeddedResources.coreclr);
-
-		// var path=FileSystem.EnumerateInPath(CLR_PDB);
-
-		var path = SymbolHandler.EnumerateSymbolPath(CLR_PDB);
-
-		if (path == null) {
-			return null;
-		}
-
-		var pdbFile = path.FirstOrDefault();
-
-		return pdbFile;
-
-		// return CLR_PDB;
-	}*/
 
 	public static void Close()
 	{
@@ -334,20 +302,16 @@ public static class Global
 
 
 	//CS8058
-	internal const string BUILD_NCLRI          = "NCLRI";
-	internal const string DIAG_ID_EXPERIMENTAL = "NV0001";
-
-	public static string GetMagicFile()
+	public static nint DllImportResolver(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
 	{
-		var mgc = Path.Combine(DataFolder, ER.F_Magic);
-
-		if (!(File.Exists(mgc))) {
-			throw new FileNotFoundException(mgc);
+		if (libraryName == MagicNative.MAGIC_LIB_PATH) {
+			return NativeLibrary.Load(Path.Combine(DataFolder, MagicNative.MAGIC_LIB_PATH), assembly, searchPath);
 		}
 
-		Debug.WriteLine($"magic file: {mgc}");
-
-		return mgc;
+		return IntPtr.Zero;
 	}
+
+	internal const string BUILD_NCLRI          = "NCLRI";
+	internal const string DIAG_ID_EXPERIMENTAL = "NV0001";
 
 }

@@ -136,9 +136,6 @@
   <data name="File_types" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\File types.json;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="F_Magic" xml:space="preserve">
-    <value>magic.mgc</value>
-  </data>
   <data name="K_Mask" xml:space="preserve">
     <value>mask</value>
   </data>

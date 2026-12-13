@@ -3,8 +3,11 @@
 
 global using ER = Novus.Properties.EmbeddedResources;
 using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.InteropServices;
+using Microsoft.Extensions.Logging;
 using Novus.FileTypes.Media;
+using Novus.OS;
 using Novus.Streams;
 
 // ReSharper disable UnusedMember.Global
@@ -50,8 +53,8 @@ public sealed class MagicResolver : IMediaTypeResolver
 
 	static MagicResolver()
 	{
-		_magicLock = new Lock();
-		Version    = MagicNative.magic_version();
+		s_magicLock = new Lock();
+		Version     = MagicNative.magic_version();
 	}
 
 	/// <summary>
@@ -59,9 +62,16 @@ public sealed class MagicResolver : IMediaTypeResolver
 	/// </summary>
 	/// <param name="dbPath"></param>
 	/// <param name="flags"></param>
-	public MagicResolver(string dbPath, MagicOpenFlags flags = MagicMimeFlags)
+	public MagicResolver(string dbPath = null, MagicOpenFlags flags = MAGIC_MIME_FLAGS)
 	{
-		lock (_magicLock) {
+		dbPath ??= FindMagicFile();
+
+
+		if (!File.Exists(dbPath)) {
+			throw new FileNotFoundException(dbPath);
+		}
+
+		lock (s_magicLock) {
 			Magic = MagicNative.magic_open(flags);
 
 			if (Magic == IntPtr.Zero) {
@@ -74,13 +84,15 @@ public sealed class MagicResolver : IMediaTypeResolver
 		}
 	}
 
-	public const MagicOpenFlags MagicMimeFlags = MagicOpenFlags.MAGIC_ERROR
-	                                             | MagicOpenFlags.MAGIC_MIME_TYPE
-	                                             | MagicOpenFlags.MAGIC_NO_CHECK_COMPRESS
-	                                             | MagicOpenFlags.MAGIC_NO_CHECK_ELF
-	                                             | MagicOpenFlags.MAGIC_NO_CHECK_APPTYPE;
+	public const MagicOpenFlags MAGIC_MIME_FLAGS = MagicOpenFlags.MAGIC_ERROR
+	                                               | MagicOpenFlags.MAGIC_MIME_TYPE
+	                                               | MagicOpenFlags.MAGIC_NO_CHECK_COMPRESS
+	                                               | MagicOpenFlags.MAGIC_NO_CHECK_ELF
+	                                               | MagicOpenFlags.MAGIC_NO_CHECK_APPTYPE;
 
-	private static readonly Lock _magicLock;
+	public const string MAGIC_MGC_FILE = "magic.mgc";
+
+	private static readonly Lock s_magicLock;
 
 	/// <summary>
 	///     Contains the version number of this library which is compiled
@@ -89,7 +101,6 @@ public sealed class MagicResolver : IMediaTypeResolver
 	public static readonly int Version;
 
 	public nint Magic { get; }
-
 
 	public string LastError
 	{
@@ -122,6 +133,19 @@ public sealed class MagicResolver : IMediaTypeResolver
 		}
 	}
 
+	[CBN]
+	public static string FindMagicFile(string directory = null, string mgcName = MAGIC_MGC_FILE)
+	{
+		directory ??= Environment.CurrentDirectory;
+
+		var path = Path.Combine(directory, mgcName);
+
+		path = File.Exists(path) ? path : FileSystem.EnumerateInPath(mgcName).FirstOrDefault();
+
+		Trace.WriteLine($"Magic file: {path}");
+
+		return path;
+	}
 
 	/// <summary>
 	///     Reads file from given path.
@@ -136,18 +160,6 @@ public sealed class MagicResolver : IMediaTypeResolver
 		var str = Marshal.PtrToStringAnsi(MagicNative.magic_file(Magic, filePath));
 
 		return str;
-	}
-
-	public T2 Evaluate<T, T2>(Func<T, T2> fn, Func<T> f2)
-	{
-		ThrowIfDisposed();
-		var t2 = fn(f2());
-
-		if (t2 == null) {
-			throw new Exception();
-		}
-
-		return t2;
 	}
 
 	/// <summary>
@@ -216,7 +228,7 @@ public sealed class MagicResolver : IMediaTypeResolver
 	{
 		ThrowIfDisposed();
 
-		dbPath ??= Global.GetMagicFile();
+		dbPath ??= FindMagicFile();
 
 		int result = MagicNative.magic_check(Magic, dbPath);
 
@@ -274,15 +286,15 @@ public sealed class MagicResolver : IMediaTypeResolver
 		DoDispose();
 	}
 
-	public class MagicException : Exception
-	{
+}
 
-		public MagicException() { }
+public class MagicException : Exception
+{
 
-		public MagicException([CBN] string message, string lastError) : base($"{message} : {lastError}") { }
+	public MagicException() { }
 
-		public MagicException([CBN] string message) : this(message, null) { }
+	public MagicException([CBN] string message, string lastError) : base($"{message} : {lastError}") { }
 
-	}
+	public MagicException([CBN] string message) : this(message, null) { }
 
 }

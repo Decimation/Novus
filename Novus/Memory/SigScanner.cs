@@ -5,18 +5,19 @@ using Novus.Runtime;
 using Novus.Utilities;
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
 namespace Novus.Memory;
 
 /// <summary>
 ///     Signature scanner.
+/// <a href="https://wiki.alliedmods.net/Signature_scanning">Signature scanning</a>
 /// </summary>
 /// <remarks>
-/// <a href="https://wiki.alliedmods.net/Signature_scanning">Signature scanning</a>
 /// <p/>
 /// Uses IDA signature format
-/// In-process
+/// Domain: in-process
 /// </remarks>
 public class SigScanner
 {
@@ -41,6 +42,12 @@ public class SigScanner
 	protected const string UNKNOWN_STR  = "?";
 	protected const byte   UNKNOWN_BYTE = 0x0;
 
+	[CBN]
+	public ProcessModule Module { get; }
+
+	[MNNW(true, nameof(Module))]
+	public bool HasModule => Module != null;
+
 	/// <summary>
 	/// Module pointer
 	/// </summary>
@@ -57,11 +64,10 @@ public class SigScanner
 		set => Address[i] = value;
 	}
 
-	public SigScanner(ProcessModule module)
-		: this(module.BaseAddress, module.ModuleMemorySize) { }
-
-	/*public SigScanner(Pointer<byte> p, ulong c)
-		: this(p, c, p.ToArray((int) c)) { }*/
+	public SigScanner(ProcessModule module) : this(module.BaseAddress, module.ModuleMemorySize)
+	{
+		Module = module;
+	}
 
 	public SigScanner(Pointer<byte> ptr, nint size)
 	{
@@ -71,13 +77,13 @@ public class SigScanner
 
 	public static Pointer<byte>[] ScanProcess(Process p, string sig) => ScanProcess(p, ParseSignature(sig));
 
-	public static Pointer<byte>[] ScanProcess(Process p, byte[] s)
+	public static Pointer<byte>[] ScanProcess(Process p, byte[] sig)
 	{
 		var pointers = p.GetModules().SelectMany(procMod =>
 		{
 			var ss = new SigScanner(procMod);
 
-			var px = ss.FindSignatures(s);
+			var px = ss.FindSignatures(sig);
 
 			return px;
 
@@ -88,19 +94,19 @@ public class SigScanner
 
 	public static SigScanner FromProcessModule(Process proc, ProcessModule module)
 	{
-		if (proc == Process.GetCurrentProcess()) {
-			return new SigScanner(module);
-		}
-
 		if (!OperatingSystem.IsWindows()) {
 			throw new PlatformNotSupportedException();
+		}
+
+		if (proc == Process.GetCurrentProcess()) {
+			return new SigScanner(module);
 		}
 
 		var ptr    = module.BaseAddress;
 		var size   = module.ModuleMemorySize;
 		var buffer = Mem.ReadProcessMemory(proc, ptr, (nint) size);
-
-		return new SigScannerBuffer(ptr, size, buffer.ToArray());
+		
+		return new SigScannerBuffer(module, buffer.ToArray());
 	}
 
 	protected bool PatternCheck(nint nOffset, byte[] arrPattern)
@@ -155,8 +161,6 @@ public class SigScanner
 	{
 		var b = pattern[0];
 
-		// Requires.Range(ofs < l, nameof(ofs));
-
 		for (int i = 0; i < Size; i++) {
 			if (this[i] != b)
 				continue;
@@ -168,6 +172,11 @@ public class SigScanner
 			}
 		}
 
+	}
+
+	public override string ToString()
+	{
+		return $"{nameof(Address)}: {Address}, {nameof(Size)}: {Size}, {nameof(Module)}: {Module}";
 	}
 
 }

@@ -11,6 +11,7 @@ namespace Novus.Numerics;
 /// Represents a 24-bit signed integer
 /// </summary>
 [Serializable]
+[Obsolete]
 public struct Int24
 {
 	private byte m_b0, m_b1, m_b2;
@@ -41,6 +42,7 @@ public struct Int24
 /// Represents a 24-bit unsigned integer
 /// </summary>
 [Serializable]
+[Obsolete]
 public struct UInt24
 {
 	private byte m_b0, m_b1, m_b2;

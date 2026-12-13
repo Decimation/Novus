@@ -17,6 +17,10 @@ using Novus.Runtime;
 
 namespace Novus.Memory;
 
+/// <summary>
+/// Signature scanner
+/// </summary>
+/// <remarks>Domain: buffer (<see cref="Buffer"/>)</remarks>
 public class SigScannerBuffer : SigScanner
 {
 
@@ -34,6 +38,8 @@ public class SigScannerBuffer : SigScanner
 		Buffer = buffer;
 	}
 
+	public SigScannerBuffer(ProcessModule module, byte[] buffer) : this(module.BaseAddress, module.ModuleMemorySize, buffer) { }
+
 	protected override byte this[nint i]
 	{
 		get => Buffer[i];
@@ -42,24 +48,9 @@ public class SigScannerBuffer : SigScanner
 
 #endregion
 
-	/*public Pointer<byte> FindSignature(byte[] pattern)
+	public override string ToString()
 	{
-		var span = Buffer.Span;
-		int l    = Buffer.Length;
-		var b    = pattern[0];
-
-		for (int i = 0; i < l; i++) {
-			if (span[i] != b)
-				continue;
-
-			if (PatternCheck(i, pattern)) {
-				Pointer<byte> p = Address + i;
-
-				return p;
-			}
-		}
-
-		return Mem.Nullptr;
-	}*/
+		return $"{base.ToString()}, {nameof(Buffer)}: {Buffer.Length}";
+	}
 
 }

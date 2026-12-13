@@ -11,6 +11,9 @@ using Novus.Memory;
 
 namespace Novus.Numerics;
 
+/// <seealso cref="BitArray" />
+/// <seealso cref="BitVector32" />
+/// <seealso cref="BitOperations"/>
 public static class BitCalculator
 {
 
@@ -20,27 +23,39 @@ public static class BitCalculator
 	 * https://github.com/rubendal/BitStream
 	 */
 
-
-	extension<T>(T n) where T : INumber<T>, IShiftOperators<T, T, T>, IBitwiseOperators<T, T, T>
-	{
-
-		/*public Bit GetBit(T index)
-		{
-			return Bit.ParseCast(n >> index);
-		}*/
-
-	}
-
 	public static byte ReverseBits(this byte b)
 	{
-		return (byte) (((b & 1) << 7) + ((b >> 1 & 1) << 6) + ((b >> 2 & 1) << 5) + ((b >> 3 & 1) << 4) +
-		               ((b                  >> 4 & 1) << 3) + ((b >> 5 & 1) << 2) + ((b >> 6 & 1) << 1) + (b >> 7 & 1));
+		return (byte) (((b & 1) << 7) + ((b >> 1 & 1) << 6)
+		                              + ((b >> 2 & 1) << 5)
+		                              + ((b >> 3 & 1) << 4)
+		                              + ((b >> 4 & 1) << 3)
+		                              + ((b >> 5 & 1) << 2)
+		                              + ((b >> 6 & 1) << 1)
+		                              + (b >> 7 & 1));
 	}
 
 	extension(BitOperations)
 	{
+		/// <summary>
+		/// Estimates number of bits in <typeparamref name="T"/> by multiplying its size by <see cref="BitCalculator.BITS_PER_BYTE"/>
+		/// </summary>
+		public static int BitsCount<T>() => Mem.SizeOf<T>() * BITS_PER_BYTE;
 
+		public static T CircularShift<T>(T value, T bits, bool leftShift) where T : IBinaryInteger<T>, IShiftOperators<T, T, T>
+		{
 
+			var bitsCount    = BitOperations.BitsCount<T>();
+			var bitsCntShift = T.CreateChecked(bitsCount) - bits;
+
+			if (leftShift) {
+				value = value << bits | value >> bitsCntShift;
+			}
+			else {
+				value = value >> bits | value << bitsCntShift;
+			}
+
+			return value;
+		}
 
 	}
 
@@ -83,8 +98,6 @@ public static class BitCalculator
 		/// <param name="value"><see cref="int" /> value to read from</param>
 		/// <param name="bitOfs">Beginning offset</param>
 		/// <param name="bitCount">Number of bits to read</param>
-		/// <seealso cref="BitArray" />
-		/// <seealso cref="BitVector32" />
 		[MImpl(MImplO.AggressiveInlining)]
 		public T ReadBits(T bitOfs, T bitCount)
 		{
@@ -95,18 +108,6 @@ public static class BitCalculator
 		public T WriteBits(T index, T size, T data)
 		{
 			return data & ~index.GetBitMask(size) | value << index;
-		}
-
-		public T CircularShift(T bits, bool leftShift)
-		{
-			if (leftShift) {
-				value = value << bits | value >> T.CreateChecked(Mem.SizeOf<T>() * BITS_PER_BYTE) - bits;
-			}
-			else {
-				value = value >> bits | value << T.CreateChecked(Mem.SizeOf<T>() * BITS_PER_BYTE) - bits;
-			}
-
-			return value;
 		}
 
 	}
